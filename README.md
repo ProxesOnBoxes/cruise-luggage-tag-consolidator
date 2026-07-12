@@ -19,7 +19,7 @@ By packing tags flush side-by-side, it minimizes the number of paper cuts needed
 2. Clone this repository and navigate to the project directory:
    ```bash
    git clone <your-repository-url>
-   cd RoyalCaribbeanLuggageTagDuplicator
+   cd cruise-luggage-tag-consolidator
    ```
 3. Install the required dependencies:
    ```bash
