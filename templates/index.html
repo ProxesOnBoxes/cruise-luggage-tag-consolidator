@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Caribbean Luggage Tag Duplicator & Consolidator</title>
+    <meta name="description" content="An elegant tool to consolidate and duplicate Royal Caribbean luggage tags side-by-side on a single page, minimizing cuts and adding guest names.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="app-title">Royal Caribbean</h1>
+            <p class="app-subtitle">Luggage Tag Duplicator & Consolidator</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Controls Section -->
+            <section class="controls-card">
+                <div class="card-header">
+                    <h2>Configuration</h2>
+                    <p>Customize your tags for printing</p>
+                </div>
+
+                <form id="duplicator-form" onsubmit="return false;">
+                    <!-- Drag and Drop File Upload -->
+                    <div class="form-group">
+                        <label class="field-label">Original PDF Tag</label>
+                        <div id="drop-zone" class="drop-zone">
+                            <input type="file" id="pdf-input" name="pdf" accept="application/pdf" class="file-input">
+                            <div class="drop-zone-content">
+                                <div class="upload-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                                    </svg>
+                                </div>
+                                <p class="drop-zone-text">Drag and drop your luggage tag PDF here</p>
+                                <p class="drop-zone-hint">or click to browse files</p>
+                            </div>
+                            <div id="file-info" class="file-info hidden">
+                                <span class="file-icon">📄</span>
+                                <span id="file-name" class="file-name">filename.pdf</span>
+                                <button type="button" id="remove-file" class="remove-file-btn" aria-label="Remove file">×</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guest Name Input -->
+                    <div class="form-group">
+                        <label for="guest-name" class="field-label">Guest Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="guest-name" name="guest_name" placeholder="e.g. JOHN SMITH" autocomplete="off" maxlength="40">
+                            <span class="input-focus-line"></span>
+                        </div>
+                        <p class="field-hint">Name will be capitalized and centered automatically.</p>
+                    </div>
+
+                    <!-- Quantity Control -->
+                    <div class="form-group">
+                        <label class="field-label">Number of Tags on Page</label>
+                        <div class="tag-quantity-selector">
+                            <button type="button" class="qty-btn" data-value="3">3</button>
+                            <button type="button" class="qty-btn active" data-value="4">4</button>
+                            <button type="button" class="qty-btn" data-value="5">5</button>
+                            <button type="button" class="qty-btn" data-value="6">6</button>
+                        </div>
+                        <input type="hidden" id="num-tags" name="num_tags" value="4">
+                    </div>
+
+                    <!-- Toggles -->
+                    <div class="form-group inline-toggles">
+                        <!-- Make Thinner toggle -->
+                        <div class="toggle-control">
+                            <label class="toggle-label" for="thinner-toggle">
+                                <span class="toggle-title">Make Tags Thinner</span>
+                                <span class="toggle-desc">Squeezes width slightly to fit more cleanly</span>
+                            </label>
+                            <label class="switch-wrapper" for="thinner-toggle">
+                                <input type="checkbox" id="thinner-toggle" name="thinner" value="true">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Cut Guidelines toggle -->
+                        <div class="toggle-control">
+                            <label class="toggle-label" for="cut-lines-toggle">
+                                <span class="toggle-title">Show Cut Guidelines</span>
+                                <span class="toggle-desc">Light dotted divider lines between tags</span>
+                            </label>
+                            <label class="switch-wrapper" for="cut-lines-toggle">
+                                <input type="checkbox" id="cut-lines-toggle" name="cut_lines" value="true" checked>
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Generate Actions -->
+                    <button type="button" id="download-btn" class="primary-btn disabled" disabled>
+                        <span class="btn-text">Download Consolidated PDF</span>
+                        <div class="btn-spinner hidden"></div>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Preview Section -->
+            <section class="preview-card">
+                <div class="card-header">
+                    <h2>Live Layout Preview</h2>
+                    <p>Visual sheet arrangement (Letter size)</p>
+                </div>
+                
+                <div class="preview-viewport">
+                    <div id="preview-placeholder" class="preview-placeholder">
+                        <div class="preview-placeholder-graphic">
+                            <div class="paper-outline">
+                                <div class="strip-outline strip-1"></div>
+                                <div class="strip-outline strip-2"></div>
+                                <div class="strip-outline strip-3"></div>
+                                <div class="strip-outline strip-4"></div>
+                            </div>
+                        </div>
+                        <p>Upload a luggage tag PDF to see the preview</p>
+                    </div>
+
+                    <div id="preview-image-container" class="preview-image-container hidden">
+                        <img id="preview-img" src="" alt="Consolidated Tags Page Preview">
+                    </div>
+
+                    <div id="preview-loader" class="preview-loader hidden">
+                        <div class="preview-spinner"></div>
+                        <p>Generating preview...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Made with ❤️ for cruisers. Optimized to print on 8.5" x 11" Letter paper. Save ink, save paper, minimize cuts.</p>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
